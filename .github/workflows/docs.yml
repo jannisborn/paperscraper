@@ -1,6 +1,7 @@
 name: 📚 Docs
 
 on:
+  pull_request:
   push:
     branches: [ main, docs ]
 
@@ -9,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pages: write
-      id-token: write
 
     steps:
       - uses: actions/checkout@v3
@@ -19,21 +18,18 @@ jobs:
 
       - uses: actions/setup-python@v4
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - uses: astral-sh/setup-uv@v3
         with:
           version: "latest"
           enable-cache: true
-          cache-dependency-glob: "pyproject.toml"
-
-      - name: Install project + docs deps
-        run: |
-          uv sync --group dev
+          cache-dependency-glob: "uv.lock"
 
       - name: Build docs
-        run: uv run mkdocs build
+        run: uv run --locked --no-default-groups --group docs zensical build --clean
 
       - name: Deploy to GitHub Pages
+        if: github.event_name == 'push'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

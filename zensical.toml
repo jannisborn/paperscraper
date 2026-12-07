@@ -1,0 +1,123 @@
+[project]
+site_name = "Paperscraper"
+site_description = "Documentation for the paperscraper Python package"
+site_url = "https://jannisborn.github.io/paperscraper/"
+repo_name = "jannisborn/paperscraper"
+repo_url = "https://github.com/jannisborn/paperscraper"
+edit_uri = "edit/main/docs/"
+copyright = "MIT License"
+extra_css = ["css/nav-code-style.css", "css/mkdocstrings-chips.css"]
+
+nav = [
+  { "Overview" = "README.md" },
+  { "API Documentation" = [
+    { "Overview" = "api/index.md" },
+    { "paperscraper" = [
+      "api/paperscraper/index.md",
+      { "paperscraper.arxiv" = "api/arxiv.md" },
+      { "paperscraper.citations" = "api/citations.md" },
+      { "paperscraper.get_dumps" = "api/get_dumps.md" },
+      { "paperscraper.pdf" = "api/pdf.md" },
+      { "paperscraper.pubmed" = "api/pubmed.md" },
+      { "paperscraper.scholar" = "api/scholar.md" },
+      { "paperscraper.xrxiv" = "api/xrxiv.md" },
+    ] },
+  ] },
+  { "Examples" = [
+    { "Getting Started" = "examples/getting-started.md" },
+    { "Paper Keyword Analysis" = "examples/paper-keyword-analysis.md" },
+    { "PDF Retrieval" = "examples/pdf-retrieval.md" },
+    { "Scholar Metrics Analysis" = "examples/scholar-metrics-analysis.md" },
+    { "Self-Citation Analysis" = "examples/self-citation-analysis.md" },
+  ] },
+]
+
+[project.theme]
+variant = "classic"
+logo = "favicon.png"
+favicon = "favicon.png"
+language = "en"
+features = [
+  "content.code.annotate",
+  "content.code.copy",
+  "content.tooltips",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "search.share",
+  "search.suggest",
+  "toc.follow",
+  "toc.integrate",
+]
+
+[project.theme.font]
+text = "IBM Plex Sans"
+code = "IBM Plex Mono"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "black"
+accent = "blue"
+toggle = { icon = "material/toggle-switch", name = "Switch to dark mode" }
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "black"
+accent = "blue"
+toggle = { icon = "material/toggle-switch-off-outline", name = "Switch to light mode" }
+
+[project.extra]
+generator = false
+social = [
+  { icon = "fontawesome/brands/github", link = "https://github.com/jannisborn/paperscraper" },
+]
+
+[project.plugins.search]
+
+[project.plugins.mkdocstrings]
+default_handler = "python"
+
+[project.plugins.mkdocstrings.handlers.python.options]
+show_submodules = true
+heading_level = 2
+group_by_category = true
+members_order = "source"
+show_symbol_type_heading = true
+show_symbol_type_toc = true
+render_typehint_in_signature = true
+show_root_heading = true
+show_signature_annotations = true
+show_source = true
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+meta = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem.smart_enable = "all"
+pymdownx.caret = {}
+pymdownx.critic = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.snippets.check_paths = true
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}

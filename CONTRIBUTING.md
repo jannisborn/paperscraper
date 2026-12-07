@@ -38,6 +38,15 @@ rate limits. The GitHub Actions test suite is the source of truth for release
 readiness; it can take a long time because it verifies source and wheel installs
 against the supported workflows.
 
+## Documentation
+
+Build or preview the docs with Zensical using Python 3.12:
+
+```sh
+uv run --locked --python 3.12 --no-default-groups --group docs zensical build --clean
+uv run --locked --python 3.12 --no-default-groups --group docs zensical serve
+```
+
 ## Pull Request Expectations
 
 - Keep changes focused and avoid unrelated refactors.
