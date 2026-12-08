@@ -8,6 +8,9 @@ env:
 jobs:
   test-source-install:
     runs-on: ubuntu-latest
+    concurrency:
+      group: semantic-scholar-api
+      queue: max
     env:
       SEARCH_API_KEY: ${{ secrets.SEARCH_API_KEY }}
       SS_API_KEY: ${{ secrets.SS_API_KEY }}
@@ -61,6 +64,9 @@ jobs:
 
   test-potential-wheel-install:
     runs-on: ubuntu-latest
+    concurrency:
+      group: semantic-scholar-api
+      queue: max
     env:
       SEARCH_API_KEY: ${{ secrets.SEARCH_API_KEY }}
       SS_API_KEY: ${{ secrets.SS_API_KEY }}

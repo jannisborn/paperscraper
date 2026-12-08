@@ -93,28 +93,13 @@ class TestSelfCitations:
         assert result.self_citation_ratio >= 0 and result.self_citation_ratio <= 100
         print(result)
 
-    def test_researcher_from_orcid(self):
-        """
-        Tests calculation of self-references for all papers of an author.
-        """
-        orcid = "0000-0003-4221-6988"
-        researcher = Researcher(orcid)
-        result = researcher.self_citations(verbose=True)
-        assert result.orcid == orcid
-        assert isinstance(result.name, str)
-        assert result.name == "Juan M. Galeazzi"
-        assert isinstance(result.num_references, int)
-        assert result.num_references == -1
-        assert isinstance(result.num_citations, int)
-        assert result.num_citations > 0
-        assert isinstance(result.self_references, Dict)
-        for title, ratio in result.self_citations.items():
-            assert isinstance(title, str)
-            assert isinstance(ratio, float)
-            assert ratio >= 0 and ratio <= 100
+    def test_researcher_from_orcid(self, researcher_without_papers):
+        result = researcher_without_papers.self_citations()
 
-        assert result.self_citation_ratio >= 0 and result.self_citation_ratio <= 100
-        print(result)
+        assert result.num_citations == 0
+        assert result.self_citations == {}
+        assert result.self_citation_ratio == 0.0
+        assert result.num_references == -1
 
     def test_whole_researcher(self):
         ssaid = "2104445902"

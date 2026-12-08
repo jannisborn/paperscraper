@@ -4,6 +4,7 @@ import os
 import random
 import re
 import sys
+import threading
 import time
 from typing import Dict, List, Literal, Optional, Tuple
 
@@ -59,7 +60,7 @@ HTTPX_LIMITS = httpx.Limits(
     max_connections=CONCURRENCY_LIMIT, max_keepalive_connections=CONCURRENCY_LIMIT
 )
 REQUEST_SEMAPHORE = asyncio.Semaphore(CONCURRENCY_LIMIT)
-_REQUEST_SCHEDULER_LOCK = asyncio.Lock()
+_REQUEST_SCHEDULER_LOCK = threading.Lock()
 _NEXT_REQUEST_TIME = 0.0
 
 
@@ -99,8 +100,10 @@ async def semantic_scholar_get(
     """
     Perform a Semantic Scholar GET request and retry without a rejected API key.
     """
+    await wait_for_request_slot()
     response = await client.get(url, headers=HEADERS, **kwargs)
     if _should_retry_without_key(response.status_code):
+        await wait_for_request_slot()
         response = await client.get(url, headers=HEADERS, **kwargs)
     return response
 
@@ -119,8 +122,10 @@ def semantic_scholar_requests_get(
         API response.
     """
     headers = {"x-api-key": api_key} if api_key is not None else HEADERS
+    _wait_for_request_slot_sync()
     response = requests.get(url, headers=headers, **kwargs)
     if api_key is None and _should_retry_without_key(response.status_code):
+        _wait_for_request_slot_sync()
         response = requests.get(url, headers=HEADERS, **kwargs)
     return response
 
@@ -161,9 +166,6 @@ def _semantic_scholar_requests_get_with_backoff(
     last_exc: BaseException | None = None
     for attempt in range(1, max_retries + 1):
         try:
-            # Keep a minimum pacing between outbound requests.
-            if RATE_LIMIT_DELAY > 0:
-                time.sleep(RATE_LIMIT_DELAY)
             resp = semantic_scholar_requests_get(
                 url, timeout=REQUEST_TIMEOUT_SECONDS, **kwargs
             )
@@ -216,21 +218,27 @@ def _semantic_scholar_requests_get_with_backoff(
     raise RuntimeError("_semantic_scholar_requests_get_with_backoff: unreachable")
 
 
-async def wait_for_request_slot() -> None:
-    """
-    Enforces global pacing between Semantic Scholar requests.
-    Uses a shared scheduler to avoid bursts across modules.
-    """
+def _claim_request_slot() -> float:
+    """Claim the next request slot or return the time until it is available."""
     global _NEXT_REQUEST_TIME
 
-    async with _REQUEST_SCHEDULER_LOCK:
+    with _REQUEST_SCHEDULER_LOCK:
         now = time.monotonic()
-        scheduled = max(_NEXT_REQUEST_TIME, now)
-        _NEXT_REQUEST_TIME = scheduled + RATE_LIMIT_DELAY
+        if now < _NEXT_REQUEST_TIME:
+            return _NEXT_REQUEST_TIME - now
+        _NEXT_REQUEST_TIME = now + RATE_LIMIT_DELAY
+        return 0.0
 
-    delay = scheduled - now
-    if delay > 0:
+
+async def wait_for_request_slot() -> None:
+    """Wait for the request slot shared by sync and async Semantic Scholar calls."""
+    while delay := _claim_request_slot():
         await asyncio.sleep(delay)
+
+
+def _wait_for_request_slot_sync() -> None:
+    while delay := _claim_request_slot():
+        time.sleep(delay)
 
 
 def get_doi_from_title(title: str, *, api_key: Optional[str] = None) -> Optional[str]:
@@ -351,8 +359,6 @@ async def author_name_to_ssaid(author_name: str) -> Tuple[str, str]:
     async with httpx.AsyncClient(
         timeout=httpx.Timeout(REQUEST_TIMEOUT_SECONDS), limits=HTTPX_LIMITS
     ) as client:
-        await wait_for_request_slot()
-
         response = await semantic_scholar_get(
             client,
             AUTHOR_URL,

@@ -17,7 +17,6 @@ from .utils import (
     REQUEST_TIMEOUT_SECONDS,
     find_matching,
     semantic_scholar_get,
-    wait_for_request_slot,
 )
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
@@ -48,8 +47,6 @@ async def _fetch_citation_data(
     Returns:
         The JSON-decoded response as a dictionary.
     """
-    await wait_for_request_slot()
-
     response = await semantic_scholar_get(
         client,
         f"https://api.semanticscholar.org/graph/v1/paper/{suffix}",
