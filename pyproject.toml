@@ -85,12 +85,17 @@ dev = [
   "twine",
   "ruff>=0.15",
   "isort>=6",
-  "mkdocs-material>=9.6",
-  "mkdocstrings[python]>=0.24",
-  "mkdocs-material-extensions",
   "pre-commit>=4.3.0",
   "grip>=4.6.2",
 ]
+
+docs = [
+  "zensical>=0.1.5",
+  "mkdocstrings-python>=2.0.11",
+]
+
+[tool.uv.dependency-groups]
+docs = {requires-python = ">=3.11"}
 
 [tool.ruff]
 line-length = 88
